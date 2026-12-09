@@ -1,0 +1,3 @@
+# Extra names for the supporters wall (added on top of Patreon).
+# One per line:  P:Name = World Patron, B:Name = World Backer, S:Name = World Supporter
+# Lines starting with # are notes. Max 20 letters per name.
