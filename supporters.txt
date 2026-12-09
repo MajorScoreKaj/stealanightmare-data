@@ -1,7 +1,6 @@
 # STEAL A NIGHTMARE - supporters wall
-# One name per line. Put the tier in front:
-#   P:Name  = World Patron
-#   B:Name  = World Backer
-#   S:Name  = World Supporter (or no prefix)
-# Lines starting with # are notes and are not shown. Max 20 letters per name.
-# Save the file and the world shows the new names on next join (no re-upload).
+# This file is updated automatically from Patreon every hour.
+# Do not edit by hand: add extra names to supporters-manual.txt instead.
+# P:Name = World Patron, B:Name = World Backer, S:Name = World Supporter
+# Hide someone or change their name: write a note on them in Patreon
+#   ("hide"  or  "name: TheirVRChatName").
