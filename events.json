@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": 1796912556,
+  "updated": 1796929012,
   "admin_open_until": 0,
   "panel_text": "",
   "events": [],
@@ -36,6 +36,21 @@
       ],
       "msg": "",
       "stopped": true
+    },
+    {
+      "id": "g_mxhx4z8ugmlg",
+      "to": [
+        "MajorScoreKaj"
+      ],
+      "start": 1796929011,
+      "end": 1797015411,
+      "items": [
+        {
+          "kind": "speed_min",
+          "n": 60
+        }
+      ],
+      "msg": ""
     }
   ]
 }
