@@ -1,8 +1,24 @@
 {
   "v": 1,
-  "updated": 0,
+  "updated": 1796862361,
   "admin_open_until": 0,
   "panel_text": "",
   "events": [],
-  "gifts": []
+  "gifts": [
+    {
+      "id": "g_mxgtgfhe102k",
+      "to": [
+        "MajorScoreKaj"
+      ],
+      "start": 1796862361,
+      "end": 1796948761,
+      "items": [
+        {
+          "kind": "fear_min",
+          "n": 60
+        }
+      ],
+      "msg": ""
+    }
+  ]
 }
