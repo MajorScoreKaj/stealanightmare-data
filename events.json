@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": 1796899641,
+  "updated": 1796902020,
   "admin_open_until": 0,
   "panel_text": "",
   "events": [
@@ -11,7 +11,7 @@
       "end": 1796901156,
       "title": "",
       "sub": "",
-      "stopped": false,
+      "stopped": true,
       "mult": 2
     }
   ],
