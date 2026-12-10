@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": 1796912543,
+  "updated": 1796912552,
   "admin_open_until": 0,
   "panel_text": "",
   "events": [],
@@ -11,14 +11,15 @@
         "Jamiee シ"
       ],
       "start": 1796911059,
-      "end": 1796997459,
+      "end": 1796912552,
       "items": [
         {
           "kind": "speed_min",
           "n": 60
         }
       ],
-      "msg": ""
+      "msg": "",
+      "stopped": true
     },
     {
       "id": "g_mxhmmxyvpgdt",
