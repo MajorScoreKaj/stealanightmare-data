@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": 1796899360,
+  "updated": 1796899641,
   "admin_open_until": 0,
   "panel_text": "",
   "events": [
@@ -48,6 +48,21 @@
       ],
       "msg": "",
       "stopped": true
+    },
+    {
+      "id": "g_mxhfngq4y3y5",
+      "to": [
+        "Roofy․"
+      ],
+      "start": 1796899641,
+      "end": 1796986041,
+      "items": [
+        {
+          "kind": "fear_min",
+          "n": 15
+        }
+      ],
+      "msg": ""
     }
   ]
 }
