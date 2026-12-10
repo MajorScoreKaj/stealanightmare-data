@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": 1796862361,
+  "updated": 1796862411,
   "admin_open_until": 0,
   "panel_text": "",
   "events": [],
@@ -16,6 +16,22 @@
         {
           "kind": "fear_min",
           "n": 60
+        }
+      ],
+      "msg": ""
+    },
+    {
+      "id": "g_mxgthhpzddww",
+      "to": [
+        "MajorScoreKaj"
+      ],
+      "start": 1796862410,
+      "end": 1796948810,
+      "items": [
+        {
+          "kind": "item",
+          "key": "I_SKIP1H",
+          "n": 1
         }
       ],
       "msg": ""
