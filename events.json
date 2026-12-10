@@ -1,9 +1,20 @@
 {
   "v": 1,
-  "updated": 1796899344,
+  "updated": 1796899360,
   "admin_open_until": 0,
   "panel_text": "",
-  "events": [],
+  "events": [
+    {
+      "id": "e_mxhfhfwi25y0",
+      "type": "train",
+      "start": 1796899356,
+      "end": 1796901156,
+      "title": "",
+      "sub": "",
+      "stopped": false,
+      "mult": 2
+    }
+  ],
   "gifts": [
     {
       "id": "g_mxgtgfhe102k",
