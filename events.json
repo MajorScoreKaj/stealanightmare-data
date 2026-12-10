@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": 1796862411,
+  "updated": 1796899340,
   "admin_open_until": 0,
   "panel_text": "",
   "events": [],
@@ -11,14 +11,15 @@
         "MajorScoreKaj"
       ],
       "start": 1796862361,
-      "end": 1796948761,
+      "end": 1796899340,
       "items": [
         {
           "kind": "fear_min",
           "n": 60
         }
       ],
-      "msg": ""
+      "msg": "",
+      "stopped": true
     },
     {
       "id": "g_mxgthhpzddww",
