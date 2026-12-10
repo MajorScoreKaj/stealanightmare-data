@@ -14,10 +14,18 @@ const EV = {
   lucky: { icon: "lucky", name: (m, e) => e.luck >= 4 ? "SUPER LUCKY" : "LUCKY HOUR", title: (m, e) => e.luck >= 4 ? "SUPER LUCKY HOUR!" : "LUCKY HOUR!", sub: () => "Better mutations when eggs hatch", pill: () => "LUCKY" },
   egg: { icon: "egg", name: () => "SPECIAL EGG", title: () => "SPECIAL EGG!", sub: (m, e) => e.where < 0 ? "A rare egg is hiding in the plaza. Find it!" : `A rare egg waits in ${ZONES[e.where]}. Grab it!`, pill: () => "EGG HUNT" },
   storm: { icon: "storm", name: (m, e) => STORMS[e.kind || 0].name, title: (m, e) => STORMS[e.kind || 0].name, sub: () => "Strikes can give your monsters a new power!", pill: (m, e) => STORMS[e.kind || 0].name },
-  banner: { icon: "banner", name: () => "BANNER", title: (m, e) => textOf(e.title) || "ANNOUNCEMENT", sub: (m, e) => textOf(e.sub), pill: () => "NEWS" },
+  nightmare: { icon: "nightmare", name: () => "THE FIRST NIGHTMARE", title: () => "THE FIRST NIGHTMARE AWAKENS!", sub: () => "Lucky eggs while it flies!", pill: () => "LUCKY" },
+  banner: { icon: "banner", name: (m, e) => { const t = textOf(e && e.title); return t ? (t.length > 34 ? t.slice(0, 32) + "…" : t) : "BANNER"; }, title: (m, e) => textOf(e.title) || "ANNOUNCEMENT", sub: (m, e) => textOf(e.sub) || "- the Nightmare Keeper", pill: () => "NEWS" },
 };
 const EV_ORDER = ["fear", "train", "grow", "lucky", "egg", "storm", "banner"];
-const EV_CARD = { fear: "2x FEAR", train: "2x SPEED", grow: "FAST EGGS", lucky: "LUCKY HOUR", egg: "SPECIAL EGG", storm: "STORM", banner: "BANNER" };
+const EV_CARD = { fear: "2x FEAR", train: "2x SPEED", grow: "FAST EGGS", lucky: "LUCKY HOUR", egg: "SPECIAL EGG", storm: "STORM", banner: "BANNER", nightmare: "THE FIRST NIGHTMARE" };
+// site11: THE FIRST NIGHTMARE flies over every server (max 6 h). Starts 5 min after saving, so all servers start together.
+const NM_DURS = [[300, "5 MIN"], [600, "10 MIN"], [1800, "30 MIN"], [3600, "1 H"], [7200, "2 H"], [21600, "6 H"]];
+const NM_LEAD = 300;
+// site11: ANNOUNCE = a banner event. Everyone online sees it once; players who join in the next N minutes too.
+// +5 min so every server has read the file before the window closes.
+const SAY_DURS = [[300, "5 MIN"], [600, "10 MIN"], [1800, "30 MIN"], [3600, "1 H"]];
+const SAY_LEAD = 300, SAY_MAX = 120;
 
 const GIFTS = {
   fear: { icon: "fear3", name: "FEAR BAG", amounts: [
@@ -51,7 +59,7 @@ const GIFT_ORDER = ["fear", "speed", "skip", "boost", "party", "grow"];
 const $ = s => document.querySelector(s);
 const now = () => Math.floor(Date.now() / 1000);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const clean = (s, n) => String(s || "").replace(/[<>]/g, "").trim().slice(0, n);
+const clean = (s, n) => String(s || "").replace(/[<>]/g, "").replace(/[\r\n\t]+/g, " ").trim().slice(0, n);
 const img = (n, cls) => `<img src="img/${n}.png" alt=""${cls ? ` class="${cls}"` : ""}>`;
 const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 function textOf(t) { if (!t) return ""; if (typeof t === "string") return t; return t.en || Object.values(t)[0] || ""; }
@@ -205,18 +213,22 @@ const SCREENS = {};
 SCREENS.home = () => {
   const t = now(), d = FILE;
   const liveEv = d.events.filter(e => isLive(e, t)), liveG = d.gifts.filter(g => isLive(g, t));
+  const soonEv = d.events.filter(e => !e.stopped && e.start > t && e.start - t <= 900);   // site11: starting in the next 15 min
   const open = d.admin_open_until > t;
   let rows = "";
   if (open) rows += `<div class="row session">${img("session")}<div class="what">ADMIN SESSION OPEN<div class="when">until ${fmtClock(d.admin_open_until)}</div></div><div class="left" data-end="${d.admin_open_until}"></div>${holdBtn("closeSession", "", "CLOSE", "stop", "red", true)}</div>`;
   for (const e of liveEv) rows += `<div class="row">${img(evIcon(e))}<div class="what">${esc(evName(e))}<div class="when">until ${fmtTime(e.end)}</div></div><div class="left" data-end="${e.end}"></div>${holdBtn("stopEvent", e.id, "STOP", "stop", "red", true)}</div>`;
+  for (const e of soonEv) rows += `<div class="row soon">${img(evIcon(e))}<div class="what">${esc(evName(e))}<div class="when">⏳ STARTS IN</div></div><div class="left" data-end="${e.start}"></div>${holdBtn("stopEvent", e.id, "STOP", "stop", "red", true)}</div>`;
   for (const g of liveG) rows += `<div class="row gift">${img("gift")}<div class="what">${esc(giftName(g))}<div class="when">${img("player").replace("<img", '<img style="width:30px;height:30px"')} ${esc(giftTo(g))}</div></div><div class="left" data-end="${g.end}"></div>${holdBtn("stopGift", g.id, "STOP", "stop", "red", true)}</div>`;
   const live = `<div class="live"><div class="head"><div class="dot"></div>LIVE NOW</div>` +
     (rows ? `<div class="rows">${rows}</div>` : `<div class="none">${img("mascot")}Nothing running.</div>`) + `</div>`;
-  const next = d.events.filter(e => !e.stopped && e.start > t).sort((a, b) => a.start - b.start).slice(0, 4);
+  const next = d.events.filter(e => !e.stopped && e.start - t > 900).sort((a, b) => a.start - b.start).slice(0, 4);
   const nextHtml = next.length ? `<h2>${img("timeline")}NEXT</h2><div class="grid">${next.map(e => `<div class="card" onclick="openItem('e','${e.id}')">${img(evIcon(e))}${esc(evName(e))}<div class="small">${fmtTime(e.start)}</div></div>`).join("")}</div>` : "";
   return live +
     `<div class="grid big">
       <div class="card orange" onclick="startEvent()"><div class="multi">${img("fear")}${img("lucky")}${img("egg")}</div>START EVENT</div>
+      <div class="card nm" onclick="startEvent()">${img("nightmare")}THE FIRST NIGHTMARE</div>
+      <div class="card blue" onclick="startSay()">${img("banner")}ANNOUNCE</div>
       <div class="card green" onclick="startGift('all')"><div class="multi">${img("gift")}${img("fear3")}</div>GIFT EVERYONE</div>
       <div class="card green" onclick="go('player')"><div class="multi">${img("gift")}${img("player")}</div>GIFT ONE PLAYER</div>
       <div class="card purple" onclick="go('session')">${img("session")}ADMIN SESSION${open ? `<span class="tag">OPEN</span>` : ""}</div>
@@ -229,10 +241,14 @@ SCREENS.home = () => {
 function startEvent() { resetWizard("event"); go("event"); }
 function ensureEvent() { if (W.kind !== "event") resetWizard("event"); if (!W.type) W.type = "fear"; if (!W.start) { W.start = now(); W.startLabel = "NOW"; } }
 function pickType(t) { W.type = t; go("event-opt"); }
+function pickNightmare(secs) { resetWizard("event"); W.type = "nightmare"; W.start = now() + NM_LEAD; W.startLabel = "IN 5 MIN"; W.dur = Math.min(21600, secs); go("event-preview"); }
 
 SCREENS.event = () => {
   if (W.kind !== "event") resetWizard("event");
   return `<h1>${img("fear")}START EVENT</h1>` + steps(1, 5) +
+    `<div class="nmcard"><img src="img/nightmare.png" alt=""><div class="nmbody"><div class="nmtitle">THE FIRST NIGHTMARE</div>` +
+    `<div class="nmbtns">${NM_DURS.map(o => `<div class="btn purple" onclick="pickNightmare(${o[0]})">${o[1]}</div>`).join("")}</div>` +
+    `<div class="nmnote">${clockSvg(0.17, "#4dc85c")}Starts in all servers within 5 min · 🍀 lucky eggs</div></div></div>` +
     `<div class="grid four">${EV_ORDER.map(k => `<div class="card orange ${W.type === k ? "sel" : ""}" onclick="pickType('${k}')">${img(EV[k].icon)}${EV_CARD[k]}</div>`).join("")}</div>` +
     `<div class="navrow">${back("home")}</div>`;
 };
@@ -323,18 +339,20 @@ function gameView(e, mode) {
   let html = `<div class="preview">`;
   if (e.type === "storm") html += `<div class="storm k${e.kind || 0}"></div>`;
   if (e.type === "egg") html += `<div class="g-beam"></div><img class="g-egg" src="img/egg.png" alt="">`;
+  if (e.type === "nightmare") html += `<img class="g-fn" src="img/nightmare.png" alt="">`;
   html += `<div class="eye"><span>👀</span>players see</div>`;
-  html += `<div class="g-pill">${img(evIcon(e))}${esc(d.pill(m, e))} <span class="t">${fmtLeft(e.end - e.start)}</span></div>`;
+  const gi = e.type === "nightmare" ? "lucky" : evIcon(e);   // the world shows the lucky icon for the flyover
+  html += `<div class="g-pill">${img(gi)}${esc(d.pill(m, e))} <span class="t">${fmtLeft(e.end - e.start)}</span></div>`;
   const title = d.title(m, e), sub = d.sub(m, e);
-  html += `<div class="g-banner">${img(evIcon(e))}<div class="tx"><div class="g-title">${esc(title)}</div>${sub ? `<div class="g-sub">${esc(sub)}</div>` : ""}</div></div>`;
+  html += `<div class="g-banner">${img(gi)}<div class="tx"><div class="g-title">${esc(title)}</div>${sub ? `<div class="g-sub">${esc(sub)}</div>` : ""}</div></div>`;
   return html + `</div>`;
 }
 SCREENS["event-preview"] = () => {
   ensureEvent();
   const e = buildEvent();
   return `<h1>${img(EV[W.type].icon)}LOOK!</h1>` + steps(5, 5) + gameView(e) +
-    `<div class="summary"><div class="chip orange">${img(evIcon(e))}${esc(evName(e))}</div><div class="chip">${clockSvg(0.25)}${W.startLabel === "NOW" ? "NOW" : fmtTime(e.start)}</div><div class="chip">⏱ ${fmtLeft(e.end - e.start).replace(":00:00", " H").replace("30:00", "30 MIN")}</div>${e.type === "egg" ? `<div class="chip">${img("zone_" + e.where)}${e.where < 0 ? "PLAZA" : ZONES[e.where]}</div>` : ""}</div>` +
-    `<div class="note">${clockSvg(0.17, "#4dc85c")}players see this in about 10 minutes</div>` +
+    `<div class="summary"><div class="chip orange">${img(evIcon(e))}${esc(evName(e))}</div><div class="chip">${clockSvg(0.25)}${W.startLabel === "NOW" || W.type === "nightmare" ? W.startLabel : fmtTime(e.start)}</div><div class="chip">⏱ ${fmtLeft(e.end - e.start).replace(":00:00", " H").replace("30:00", "30 MIN")}</div>${e.type === "egg" ? `<div class="chip">${img("zone_" + e.where)}${e.where < 0 ? "PLAZA" : ZONES[e.where]}</div>` : ""}</div>` +
+    `<div class="note">${clockSvg(0.17, "#4dc85c")}${W.type === "nightmare" ? "Starts in all servers within 5 min" : "players see this in about 10 minutes"}</div>` +
     `<div class="yesno"><div class="btn green" onclick="confirmEvent()">${img("cheer")}YES, DO IT</div><div class="btn red" onclick="go('home')">${img("stop")}NO</div></div>`;
 };
 async function confirmEvent() {
@@ -343,7 +361,39 @@ async function confirmEvent() {
     d.events = d.events.filter(x => x.end > t - 3 * 86400);   // tidy: forget events that ended 3+ days ago
     if (d.events.length >= 32) throw new Error("TOO MANY EVENTS. Delete old ones in TIMELINE.");
     d.events.push(e);
-  }, `Keeper: event ${e.type} ${fmtTime(e.start)}`, `${evName(e)} ${W.startLabel === "NOW" ? "STARTED" : "PLANNED"}!`);
+  }, `Keeper: event ${e.type} ${fmtTime(e.start)}`, e.type === "nightmare" ? "THE FIRST NIGHTMARE IS COMING!" : `${evName(e)} ${W.startLabel === "NOW" ? "STARTED" : "PLANNED"}!`);
+  if (ok) { resetWizard("event"); go("home"); }
+}
+
+// ---------------------------------------------------------------- announce (site11)
+function startSay() { resetWizard("say"); W.sayDur = 600; go("announce"); }
+SCREENS.announce = () => {
+  if (W.kind !== "say") { resetWizard("say"); W.sayDur = 600; }
+  const e = { type: "banner", title: clean(W.text, SAY_MAX) || "…", sub: "", start: 0, end: 0 };
+  return `<h1>${img("banner")}ANNOUNCE</h1>` +
+    `<textarea id="saytext" class="saybox" maxlength="${SAY_MAX}" placeholder="FRIDAY PARTY AT 8!" oninput="sayInput(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();}">${esc(W.text)}</textarea>` +
+    `<div class="counter" id="saycount">${clean(W.text, SAY_MAX).length} / ${SAY_MAX}</div>` +
+    `<h2>${img("player")}NEW PLAYERS SEE IT FOR</h2><div class="grid four">${SAY_DURS.map(o => `<div class="card blue ${W.sayDur === o[0] ? "sel" : ""}" onclick="W.sayDur=${o[0]};render()">${clockSvg(Math.min(1, o[0] / 3600)).replace('class="clock"', 'class="clock" style="width:90px;height:90px"')}<div class="big" style="font-size:44px">${o[1]}</div></div>`).join("")}</div>` +
+    `<div id="saypv" style="margin-top:26px">${gameView(e).replace(/<div class="g-pill">[\s\S]*?<\/div>/, "")}</div>` +
+    `<div class="note">${clockSvg(0.17, "#4dc85c")}everyone online sees it once · in about 5 min</div>` +
+    `<div class="yesno"><div class="btn green" onclick="confirmSay()">${img("banner")}SEND</div><div class="btn red" onclick="go('home')">${img("stop")}NO</div></div>`;
+};
+function sayInput(el) {
+  const v = el.value.replace(/[\r\n]+/g, " ").replace(/[<>]/g, "");   // the world strips these too
+  if (v !== el.value) el.value = v;
+  W.text = v;
+  const c = $("#saycount"); if (c) c.textContent = `${clean(v, SAY_MAX).length} / ${SAY_MAX}`;
+  const t = document.querySelector("#saypv .g-title"); if (t) t.textContent = clean(v, SAY_MAX) || "…";
+}
+async function confirmSay() {
+  const text = clean(W.text, SAY_MAX);
+  if (!text) { toastErr("Type the words first"); return; }
+  const t = now(), e = { id: newId("a"), type: "banner", start: t, end: t + SAY_LEAD + (W.sayDur || 600), title: text, sub: "", repeat: 0, stopped: false };
+  const ok = await save(d => {
+    d.events = d.events.filter(x => x.end > t - 3 * 86400);
+    if (d.events.length >= 32) throw new Error("TOO MANY EVENTS. Delete old ones in TIMELINE.");
+    d.events.push(e);
+  }, "Keeper: announce", "SENT!");
   if (ok) { resetWizard("event"); go("home"); }
 }
 
@@ -563,6 +613,8 @@ function seedDemo() {
   d.updated = t; d.admin_open_until = t + 45 * 60; d.panel_text = "THE KEEPER IS HERE!";
   d.events = [
     { id: "e_demo1", type: "fear", mult: 2, start: t - 20 * 60, end: t + 100 * 60, title: "", sub: "", stopped: false },
+    { id: "e_demo7", type: "nightmare", start: t - 6 * 60, end: t + 54 * 60, title: "", sub: "", stopped: false },
+    { id: "a_demo1", type: "banner", start: t - 2 * 60, end: t + 13 * 60, title: "Welcome! Double fear all night, have fun!", sub: "", repeat: 0, stopped: false },
     { id: "e_demo2", type: "lucky", luck: 2, start: t + 3 * H, end: t + 4 * H, title: "", sub: "", stopped: false },
     { id: "e_demo3", type: "storm", kind: 0, start: at(5, 20), end: at(5, 20) + H, title: "", sub: "", stopped: false },
     { id: "e_demo4", type: "banner", start: at(6, 19), end: at(6, 19) + 2 * H, title: "SATURDAY PARTY AT 8!", sub: "", repeat: 30, stopped: false },
