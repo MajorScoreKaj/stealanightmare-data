@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": 1796902020,
+  "updated": 1796902025,
   "admin_open_until": 0,
   "panel_text": "",
   "events": [
@@ -55,14 +55,15 @@
         "Roofy․"
       ],
       "start": 1796899641,
-      "end": 1796986041,
+      "end": 1796902025,
       "items": [
         {
           "kind": "fear_min",
           "n": 15
         }
       ],
-      "msg": ""
+      "msg": "",
+      "stopped": true
     }
   ]
 }
