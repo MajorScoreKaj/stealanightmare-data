@@ -1,9 +1,20 @@
 {
   "v": 1,
-  "updated": 1797026881,
+  "updated": 1797030980,
   "admin_open_until": 1797034081,
   "panel_text": "",
-  "events": [],
+  "events": [
+    {
+      "id": "a_mxjlui5no2yc",
+      "type": "banner",
+      "start": 1797030979,
+      "end": 1797031879,
+      "title": "hello to everybody that has joined my game I'm making a quick update here in about 10 minutes to fix stuff on VR",
+      "sub": "",
+      "repeat": 0,
+      "stopped": false
+    }
+  ],
   "gifts": [
     {
       "id": "g_mxhmg7gtdpd0",
