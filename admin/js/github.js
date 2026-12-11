@@ -15,7 +15,7 @@ const Cfg = {
   worldUrl() { const c = this.get(); return `https://${c.owner.toLowerCase()}.github.io/${c.repo}/${c.path}`; },
 };
 
-function emptyFile() { return { v: 1, updated: 0, admin_open_until: 0, panel_text: "", events: [], gifts: [] }; }
+function emptyFile() { return { v: 1, updated: 0, admin_open_until: 0, panel_text: "", events: [], gifts: [], wipes: [] }; }
 
 // UTF-8 safe base64
 function b64enc(str) { const bytes = new TextEncoder().encode(str); let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); }
@@ -25,6 +25,7 @@ function normalize(d) {
   d = d && typeof d === "object" ? d : emptyFile();
   if (!Array.isArray(d.events)) d.events = [];
   if (!Array.isArray(d.gifts)) d.gifts = [];
+  if (!Array.isArray(d.wipes)) d.wipes = [];   // wipe12: { wipe: "<VRChat name>", id: n, at: unix } - the game resets that save once per id
   if (typeof d.admin_open_until !== "number") d.admin_open_until = 0;
   if (d.panel_text === undefined) d.panel_text = "";
   d.v = 1;

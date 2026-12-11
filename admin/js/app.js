@@ -234,6 +234,7 @@ SCREENS.home = () => {
       <div class="card purple" onclick="go('session')">${img("session")}ADMIN SESSION${open ? `<span class="tag">OPEN</span>` : ""}</div>
       <div class="card blue" onclick="go('timeline')">${img("timeline")}TIMELINE</div>
       <div class="card grey" onclick="go('setup')">${img("setup")}SETUP</div>
+      <div class="card red" onclick="go('wipe')"><div class="emoji">💀</div>WIPE A PLAYER</div>
     </div>` + nextHtml;
 };
 
@@ -482,6 +483,34 @@ function namesNext() {
   if (!n.length) { toastErr("Type a name first"); return; }
   resetWizard("gift"); W.giftTo = n; go("gift");
 }
+
+// ---------------------------------------------------------------- wipe12: wipe one player's save (cheaters)
+// The game reads d.wipes: a player with that VRChat name gets a fresh start ONCE per id (Fear, pets, eggs, rebirths,
+// lab, quests back to zero). Paid things stay: store items, looks, decor, VIP. Works in any instance, you don't need to be there.
+SCREENS.wipe = () => {
+  const list = (FILE.wipes || []).slice().sort((a, b) => (b.id || 0) - (a.id || 0)).slice(0, 12);
+  const nm = clean(W.wipeName || "", 40);
+  return `<h1><span style="font-size:84px">💀</span>WIPE A PLAYER</h1>` +
+    `<label class="lbl">${img("player")}NAME (VRChat name, exact)</label><input type="text" id="wipename" maxlength="40" placeholder="CheaterName" value="${esc(nm)}">` +
+    `<div class="summary"><div class="chip">${img("fear")}${img("egg")}→ 0</div><div class="chip green">${img("gift")}PAID STAYS</div><div class="chip">1×</div></div>` +
+    `<div class="yesno">${holdBtn("doWipe", "", "WIPE", "stop", "red")}</div>` +
+    (list.length ? `<h2>${img("timeline")}WIPED</h2><div class="rows">${list.map(w => `<div class="row"><div class="emoji" style="font-size:60px">💀</div><div class="what">${esc(w.wipe)}<div class="when">${w.at ? fmtTime(w.at) : ""} · #${w.id}</div></div>${holdBtn("undoWipe", String(w.id), "UNDO", "stop", "grey", true)}</div>`).join("")}</div>` : "") +
+    `<div class="navrow">${back("home")}</div>`;
+};
+document.addEventListener("input", e => { if (e.target && e.target.id === "wipename") W.wipeName = e.target.value; });
+HOLD.doWipe = async () => {
+  const nm = clean(W.wipeName || "", 40);
+  if (!nm || /^(all|everyone)$/i.test(nm)) { toastErr("Type one VRChat name first"); return; }
+  const ok = await save(d => {
+    if (!Array.isArray(d.wipes)) d.wipes = [];
+    const id = Math.max(d.wipe_seq || 0, ...d.wipes.map(w => w.id || 0)) + 1;   // ids never repeat
+    d.wipe_seq = id;
+    d.wipes.push({ wipe: nm, id, at: now() });
+    if (d.wipes.length > 200) d.wipes = d.wipes.slice(-200);
+  }, `Keeper: wipe ${nm}`, `${nm} WIPED`);
+  if (ok) { W.wipeName = ""; render(); }
+};
+HOLD.undoWipe = async id => { if (await save(d => { d.wipes = (d.wipes || []).filter(w => String(w.id) !== String(id)); }, `Keeper: undo wipe ${id}`, "UNDONE")) render(); };
 
 // ---------------------------------------------------------------- admin session
 SCREENS.session = () => {
