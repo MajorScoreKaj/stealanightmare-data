@@ -1,7 +1,7 @@
 {
   "v": 1,
-  "updated": 1797014376,
-  "admin_open_until": 1797017976,
+  "updated": 1797026881,
+  "admin_open_until": 1797034081,
   "panel_text": "",
   "events": [],
   "gifts": [
@@ -52,5 +52,6 @@
       ],
       "msg": ""
     }
-  ]
+  ],
+  "wipes": []
 }
