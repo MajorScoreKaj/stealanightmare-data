@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": 1797117856,
+  "updated": 1797118768,
   "admin_open_until": 1797121456,
   "panel_text": "",
   "events": [
@@ -17,44 +17,12 @@
   ],
   "gifts": [
     {
-      "id": "g_mxhmg7gtdpd0",
+      "id": "g_mxl244h16ofo",
       "to": [
-        "Jamiee シ"
+        "AJalex"
       ],
-      "start": 1796911059,
-      "end": 1796912552,
-      "items": [
-        {
-          "kind": "speed_min",
-          "n": 60
-        }
-      ],
-      "msg": "",
-      "stopped": true
-    },
-    {
-      "id": "g_mxhmmxyvpgdt",
-      "to": [
-        "MajorScoreKaj"
-      ],
-      "start": 1796911374,
-      "end": 1796912556,
-      "items": [
-        {
-          "kind": "speed_min",
-          "n": 180
-        }
-      ],
-      "msg": "",
-      "stopped": true
-    },
-    {
-      "id": "g_mxhx4z8ugmlg",
-      "to": [
-        "MajorScoreKaj"
-      ],
-      "start": 1796929011,
-      "end": 1797015411,
+      "start": 1797118768,
+      "end": 1797205168,
       "items": [
         {
           "kind": "speed_min",
