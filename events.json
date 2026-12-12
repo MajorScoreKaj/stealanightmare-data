@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": 1797118768,
+  "updated": 1797118775,
   "admin_open_until": 1797121456,
   "panel_text": "",
   "events": [
@@ -26,6 +26,21 @@
       "items": [
         {
           "kind": "speed_min",
+          "n": 60
+        }
+      ],
+      "msg": ""
+    },
+    {
+      "id": "g_mxl249x3q19f",
+      "to": [
+        "AJalex"
+      ],
+      "start": 1797118775,
+      "end": 1797205175,
+      "items": [
+        {
+          "kind": "fear_min",
           "n": 60
         }
       ],
