@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": 1797125550,
+  "updated": 1797125610,
   "admin_open_until": 1797132750,
   "panel_text": "",
   "events": [
@@ -57,6 +57,21 @@
       ],
       "msg": "",
       "stopped": true
+    },
+    {
+      "id": "g_mxl66rcysv7h",
+      "to": [
+        "DiegoNC"
+      ],
+      "start": 1797125609,
+      "end": 1797212009,
+      "items": [
+        {
+          "kind": "fear_min",
+          "n": 15
+        }
+      ],
+      "msg": ""
     }
   ],
   "wipes": []
