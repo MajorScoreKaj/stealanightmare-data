@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": 1797122046,
+  "updated": 1797125535,
   "admin_open_until": 1797121456,
   "panel_text": "",
   "events": [
@@ -22,7 +22,7 @@
       "title": "update is coming out in about 15 minutes",
       "sub": "",
       "repeat": 0,
-      "stopped": false
+      "stopped": true
     }
   ],
   "gifts": [
