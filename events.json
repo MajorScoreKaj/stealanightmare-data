@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": 1797126323,
+  "updated": 1797127135,
   "admin_open_until": 1797132750,
   "panel_text": "",
   "events": [
@@ -28,11 +28,11 @@
       "id": "a_mxl6m181cy39",
       "type": "banner",
       "start": 1797126322,
-      "end": 1797127222,
+      "end": 1797127135,
       "title": "Please make a new instance here in like 10 minutes there is an update for VR chat uses hot menu",
       "sub": "",
       "repeat": 0,
-      "stopped": false
+      "stopped": true
     }
   ],
   "gifts": [
