@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": 1797118775,
+  "updated": 1797122046,
   "admin_open_until": 1797121456,
   "panel_text": "",
   "events": [
@@ -10,6 +10,16 @@
       "start": 1797030979,
       "end": 1797031879,
       "title": "hello to everybody that has joined my game I'm making a quick update here in about 10 minutes to fix stuff on VR",
+      "sub": "",
+      "repeat": 0,
+      "stopped": false
+    },
+    {
+      "id": "a_mxl42davxit7",
+      "type": "banner",
+      "start": 1797122045,
+      "end": 1797122945,
+      "title": "update is coming out in about 15 minutes",
       "sub": "",
       "repeat": 0,
       "stopped": false
