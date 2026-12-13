@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": 1797125535,
+  "updated": 1797125539,
   "admin_open_until": 1797121456,
   "panel_text": "",
   "events": [
@@ -32,14 +32,15 @@
         "AJalex"
       ],
       "start": 1797118768,
-      "end": 1797205168,
+      "end": 1797125539,
       "items": [
         {
           "kind": "speed_min",
           "n": 60
         }
       ],
-      "msg": ""
+      "msg": "",
+      "stopped": true
     },
     {
       "id": "g_mxl249x3q19f",
