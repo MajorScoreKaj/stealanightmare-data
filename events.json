@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": 1797125539,
+  "updated": 1797125542,
   "admin_open_until": 1797121456,
   "panel_text": "",
   "events": [
@@ -48,14 +48,15 @@
         "AJalex"
       ],
       "start": 1797118775,
-      "end": 1797205175,
+      "end": 1797125542,
       "items": [
         {
           "kind": "fear_min",
           "n": 60
         }
       ],
-      "msg": ""
+      "msg": "",
+      "stopped": true
     }
   ],
   "wipes": []
